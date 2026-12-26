@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wtsb"
+version = "1.1.0"
+description = "Standalone offline WhatsApp archive builder, anti-delete merger, thumbnailer, and Drive uploader"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+  "wa-crypt-tools>=0.1.0",
+  "vobject>=0.9.12",
+  "Pillow>=10.0.0",
+  "keyring>=25.0.0",
+]
+
+[project.scripts]
+wtsb = "vault_builder.vault:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

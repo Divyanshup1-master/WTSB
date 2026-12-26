@@ -1,0 +1,7 @@
+{
+  "vault_dir": "D:\\WhatsApp_Vault",
+  "key_file": "D:\\WhatsApp_Vault\\key_64digit.txt",
+  "drive_remote": "gdrive",
+  "drive_folder": "whatsapp_archive",
+  "thumb_workers": 4
+}

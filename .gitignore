@@ -1,0 +1,38 @@
+# Personal data, keys, and local outputs (only config.example.json is tracked)
+personal_data/*
+!personal_data/config.example.json
+key_history.json
+key_64digit*
+*key*.txt
+*.key
+*.pem
+credentials*.json
+client_secret*.json
+token*.json
+
+# Python / IDE / local runtime artifacts
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+*.log
+.env*
+
+# Databases, backups, exports, and vault outputs (never commit!)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.crypt12
+*.crypt14
+*.crypt15
+*.vcf
+Cold_Backup/
+Media/
+pwa_index/
+_extras/
+logs/
