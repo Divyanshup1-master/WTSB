@@ -1,0 +1,62 @@
+name: Build & Attach WTSB Release Assets
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach assets to (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  package-release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies & run tests
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest -r requirements.txt
+          python -m pytest tests/test_vault_builder.py -v
+
+      - name: Build versioned zip archive & SHA-256 checksums
+        run: |
+          STAGE="WTSB-${TAG}"
+          rm -rf "$STAGE" "WTSB-${TAG}.zip" "WTSB-${TAG}-SHA256SUMS.txt"
+          mkdir -p "$STAGE"
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.pytest_cache' \
+            --exclude='__pycache__' \
+            --exclude='*.pyc' \
+            --exclude="$STAGE" \
+            ./ "$STAGE/"
+          printf "WTSB %s\nBuilt from commit: %s\n" "$TAG" "${{ github.sha }}" > "$STAGE/VERSION.txt"
+          zip -r -9 "WTSB-${TAG}.zip" "$STAGE"
+          sha256sum "WTSB-${TAG}.zip" > "WTSB-${TAG}-SHA256SUMS.txt"
+          ls -lh "WTSB-${TAG}.zip" "WTSB-${TAG}-SHA256SUMS.txt"
+
+      - name: Upload assets to GitHub Release
+        run: |
+          gh release upload "$TAG" \
+            "WTSB-${TAG}.zip" \
+            "WTSB-${TAG}-SHA256SUMS.txt" \
+            --clobber
